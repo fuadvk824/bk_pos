@@ -11,19 +11,81 @@ use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
+    private function imageUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
+    }
 
     public function index(Request $request)
     {
         $user = $request->user();
 
-        $paginated = ProductStore::query()
+        $search = trim($request->query('search', ''));
+
+        $query = ProductStore::query()
             ->where('store_id', $user->store_id)
             ->with([
                 'product.category',
                 'product.stores',
-            ])
-            ->orderBy('id')
-            ->paginate(6);
+            ]);
+
+        if ($search !== '') {
+            $query->whereHas('product', function ($productQuery) use ($search) {
+                $productQuery->where(function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('product_code', 'LIKE', "%{$search}%")
+                        ->orWhere('barcode', 'LIKE', "%{$search}%");
+                });
+            });
+        }
+        $filter = $request->query('filter');
+
+        if ($filter === 'low_stock') {
+            $query->where('stock', '<=', 5);
+        }
+
+        if ($filter === 'discount') {
+            $query->where('discount', '>', 0);
+        }
+
+        if ($filter === 'best_seller') {
+            $soldQuery = DB::table('transaction_items')
+                ->join(
+                    'transactions',
+                    'transactions.id',
+                    '=',
+                    'transaction_items.transaction_id'
+                )
+                ->where('transactions.store_id', $user->store_id)
+                ->whereBetween('transactions.created_at', [
+                    now()->startOfMonth(),
+                    now()->endOfMonth(),
+                ])
+                ->select(
+                    'transaction_items.product_id',
+                    DB::raw('SUM(transaction_items.quantity) as sold')
+                )
+                ->groupBy('transaction_items.product_id');
+
+            $query
+                ->leftJoinSub($soldQuery, 'sales', function ($join) {
+                    $join->on(
+                        'product_store.product_id',
+                        '=',
+                        'sales.product_id'
+                    );
+                })
+                ->select('product_store.*')
+                ->whereRaw('COALESCE(sales.sold, 0) > 0')
+                ->orderByDesc('sales.sold')
+                ->orderBy('product_store.id');
+        }
+
+        $paginated = $query->paginate(6);
 
         $productIds = $paginated->getCollection()
             ->pluck('product_id')
@@ -66,7 +128,7 @@ class ProductController extends Controller
                     'name' => $item->product->name,
                     'unit' => $item->product->unit,
                     'unit2' => $item->product->unit2,
-                    'image' => $item->product->image,
+                    'image' => $this->imageUrl($item->product->image),
                     'barcode' => $item->product->barcode,
                     'description' => $item->product->description,
 
@@ -184,7 +246,7 @@ class ProductController extends Controller
                     'name' => $product->name,
                     'unit' => $product->unit,
                     'unit2' => $product->unit2,
-                    'image' => $product->image,
+                    'image' => $this->imageUrl($product->image),
                     'barcode' => $product->barcode,
                     'description' => $product->description,
 
@@ -242,7 +304,7 @@ class ProductController extends Controller
                 'name' => $product->product->name,
                 'unit' => $product->product->unit,
                 'unit2' => $product->product->unit2,
-                'image' => $product->product->image,
+                'image' => $this->imageUrl($product->product->image),
                 'barcode' => $product->product->barcode,
                 'description' => $product->product->description,
 
@@ -353,7 +415,7 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'unit' => $product->unit,
                 'unit2' => $product->unit2,
-                'image' => $product->image,
+                'image' => $this->imageUrl($product->image),
                 'barcode' => $product->barcode,
 
                 // Current store

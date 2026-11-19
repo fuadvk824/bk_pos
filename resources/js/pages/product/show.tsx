@@ -241,12 +241,15 @@ export default function Show({ product, stores }: Props) {
                         <div>
                             {product.image ? (
                                 <img
-                                    src={`/storage/${product.image}`}
+                                    src={product.image}
                                     className="h-64 w-64 rounded-xl border object-cover"
                                     alt={product.name}
+                                    onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                    }}
                                 />
                             ) : (
-                                <div className="flex h-64 w-64 items-center justify-center rounded-xl bg-gray-100">
+                                <div className="flex h-64 w-64 items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-400">
                                     No Image
                                 </div>
                             )}
@@ -333,7 +336,7 @@ export default function Show({ product, stores }: Props) {
                                     {product.category}
                                 </div>
 
-                                <span className="text-xs font-medium">
+                                <span className="mb-5 text-xs font-medium">
                                     Deskripsi:
                                 </span>
 
@@ -526,8 +529,11 @@ export default function Show({ product, stores }: Props) {
                         </DialogTitle>
 
                         <DialogDescription>
-                            Mutasi <strong className='underline'>{product.name}</strong> dari
-                            satu store ke store lainnya.
+                            Mutasi{' '}
+                            <strong className="underline">
+                                {product.name}
+                            </strong>{' '}
+                            dari satu store ke store lainnya.
                         </DialogDescription>
                     </DialogHeader>
 

@@ -14,6 +14,7 @@ import { VisibilityState } from '@tanstack/react-table';
 import { useTableActions } from '@/lib/useTableAction';
 import { FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { useRoute } from '@/lib/route-ziggy';
+import { CreateProductDialog } from './create-dialog';
 
 interface Props {
     products: {
@@ -24,9 +25,24 @@ interface Props {
         search?: string;
         perPage?: number;
     };
+    categories: {
+        id: number;
+        name: string;
+    }[];
+
+    stores: {
+        id: number;
+        store_code: string;
+        name: string;
+    }[];
 }
 
-export default function Index({ products, filters }: Props) {
+export default function Index({
+    products,
+    filters,
+    categories,
+    stores,
+}: Props) {
     const route = useRoute();
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
         {},
@@ -95,6 +111,10 @@ export default function Index({ products, filters }: Props) {
                             <FileSpreadsheet className="h-4 w-4" />
                             Export
                         </Button>
+                        <CreateProductDialog
+                            categories={categories}
+                            stores={stores}
+                        />
                     </div>
                 </div>
 

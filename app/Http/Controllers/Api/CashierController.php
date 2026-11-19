@@ -62,8 +62,16 @@ class CashierController extends Controller
             'notes' => ['nullable', 'string',],
 
             'payment_status' => ['required', 'in:unpaid,partial,paid',],
-            'payment_method' => ['nullable', 'in:cash,transfer,qris'],
-            'payment_amount' => ['nullable', 'numeric', 'min:0',],
+            'payments' => ['nullable', 'array'],
+            'payments.*.payment_method' => [
+                'required',
+                'in:cash,transfer,qris',
+            ],
+            'payments.*.amount' => [
+                'required',
+                'numeric',
+                'gt:0',
+            ],
 
             'points_used' => ['nullable', 'integer', 'min:0',],
             'nego' => ['nullable', 'numeric', 'min:0',],
@@ -74,7 +82,7 @@ class CashierController extends Controller
             'items.*.price_lines' => ['required', 'array', 'min:1',],
             'items.*.price_lines.*.qty' => ['required', 'integer', 'min:1',],
 
-            'items.*.price_lines.*.price' => ['required', 'numeric', 'min:0.01',],
+            'items.*.price_lines.*.price' => ['required', 'numeric', 'min:0',],
             'items.*.price_lines.*.label' => ['nullable', 'string', 'max:50',],
             'items.*.price_lines.*.unit_size' => ['required', 'integer', 'min:1',],
 
@@ -137,20 +145,7 @@ class CashierController extends Controller
             $shippingCost = 0;
         }
 
-        if ($validated['payment_status'] === 'unpaid') {
-            $paymentMethod = null;
-            $paymentAmount = 0;
-        } else {
-            $paymentMethod = $validated['payment_method'] ?? null;
-            $paymentAmount = (float) ($validated['payment_amount'] ?? 0);
 
-            if (!$paymentMethod) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Metode pembayaran wajib dipilih',
-                ], 422);
-            }
-        }
 
         DB::beginTransaction();
 
@@ -313,12 +308,6 @@ class CashierController extends Controller
                         );
                     }
 
-                    if ($linePrice <= 0) {
-                        throw new \Exception(
-                            "Harga produk ID {$productId} tidak valid"
-                        );
-                    }
-
                     $pcsQuantity = $lineQty * $unitSize;
                     $normalizedLabel = strtolower($lineLabel);
 
@@ -404,22 +393,53 @@ class CashierController extends Controller
             }
 
             $calculatedTotal = $calculatedSubtotal + $shippingCost - $pointsUsed - $nego;
-            if ($calculatedTotal < 0) {
-                throw new \Exception(
-                    'Total transaksi tidak boleh kurang dari 0'
-                );
+
+            // ========================================
+            // VALIDASI MULTIPLE PAYMENT
+            // ========================================
+
+            $payments = $validated['payments'] ?? [];
+
+            $totalPayment = 0;
+
+            if ($validated['payment_status'] === 'unpaid') {
+                if (!empty($payments)) {
+                    throw new \Exception(
+                        'Transaksi belum bayar tidak boleh memiliki pembayaran'
+                    );
+                }
+
+                $totalPayment = 0;
             }
 
             if ($validated['payment_status'] === 'partial') {
-                if ($paymentAmount <= 0) {
+                if (empty($payments)) {
+                    throw new \Exception(
+                        'Minimal satu metode pembayaran harus diisi'
+                    );
+                }
+
+                foreach ($payments as $payment) {
+                    $amount = (float) $payment['amount'];
+
+                    if ($amount <= 0) {
+                        throw new \Exception(
+                            'Nominal pembayaran harus lebih dari 0'
+                        );
+                    }
+
+                    $totalPayment += $amount;
+                }
+
+                if ($totalPayment <= 0) {
                     throw new \Exception(
                         'Nominal pembayaran harus lebih dari 0'
                     );
                 }
 
-                if ($paymentAmount > $calculatedTotal) {
+                if ($totalPayment >= $calculatedTotal) {
                     throw new \Exception(
-                        'Nominal pembayaran melebihi total transaksi'
+                        'Untuk status DP, total pembayaran harus kurang dari total transaksi'
                     );
                 }
             }
@@ -427,14 +447,36 @@ class CashierController extends Controller
             if ($validated['payment_status'] === 'paid') {
                 if ($calculatedTotal <= 0) {
                     throw new \Exception(
-                        'Total transaksi tidak valid'
+                        'Total transaksi tidak boleh kurang dari 0'
                     );
                 }
-                $paymentAmount = $calculatedTotal;
-            }
 
-            if ($validated['payment_status'] === 'unpaid') {
-                $paymentAmount = 0;
+                if (empty($payments)) {
+                    throw new \Exception(
+                        'Minimal satu metode pembayaran harus diisi'
+                    );
+                }
+
+                foreach ($payments as $payment) {
+                    $amount = (float) $payment['amount'];
+
+                    if ($amount <= 0) {
+                        throw new \Exception(
+                            'Nominal pembayaran harus lebih dari 0'
+                        );
+                    }
+
+                    $totalPayment += $amount;
+                }
+
+                // Toleransi 1 sen untuk perhitungan desimal
+                if (abs($totalPayment - $calculatedTotal) > 0.01) {
+                    throw new \Exception(
+                        'Total pembayaran harus sama dengan total transaksi. '
+                            . 'Total transaksi: ' . $calculatedTotal
+                            . ', total pembayaran: ' . $totalPayment
+                    );
+                }
             }
 
             $invoiceNumber = 'INV-' .
@@ -527,12 +569,12 @@ class CashierController extends Controller
                 ]);
             }
 
-            if (in_array($validated['payment_status'], ['paid', 'partial'], true)) {
+            foreach ($payments as $payment) {
                 Payment::create([
                     'transaction_id' => $transaction->id,
                     'user_id' => Auth::id(),
-                    'payment_method' => $paymentMethod,
-                    'amount' => $paymentAmount,
+                    'payment_method' => $payment['payment_method'],
+                    'amount' => $payment['amount'],
                 ]);
             }
 

@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Web\ProductDetailResource;
 use App\Http\Resources\Web\ProductResource;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+
 
 class ProductController extends Controller
 {
@@ -31,6 +34,13 @@ class ProductController extends Controller
                 'search' => $request->search,
                 'perPage' => $perPage,
             ],
+            'categories' => Category::select('id', 'name')
+                ->orderBy('name')
+                ->get(),
+
+            'stores' => Store::select('id', 'store_code', 'name')
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 
@@ -47,25 +57,132 @@ class ProductController extends Controller
             'stores' => $stores,
         ]);
     }
-    public function update(Request $request, Product $product)
+
+    public function store(Request $request)
     {
+        $validated = $request->validate([
+            'product_code' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:products,product_code',
+            ],
+
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'description' => ['nullable', 'string'],
+
+            'unit' => ['nullable', 'string', 'max:255'],
+            'unit2' => ['nullable', 'string', 'max:255'],
+
+            'store_id' => [
+                'required',
+                'exists:stores,id',
+            ],
+
+            'stock' => ['required', 'integer', 'min:0'],
+            'conv2' => ['nullable', 'string', 'max:255'],
+
+            'price_all' => ['required', 'numeric', 'min:0'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:255',
+                'unique:products,barcode',
+            ],
+
+            'image' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        DB::transaction(function () use ($validated, $request) {
+
+            $imagePath = null;
+
+            if ($request->hasFile('image')) {
+                $imagePath = $request->file('image')
+                    ->store('products', 'public');
+            }
+
+            $product = Product::create([
+                'product_code' => $validated['product_code'],
+                'category_id' => $validated['category_id'],
+                'name' => $validated['name'],
+                'description' => $validated['description'] ?? null,
+                'unit' => $validated['unit'] ?? null,
+                'unit2' => $validated['unit2'] ?? null,
+                'stock_all' => $validated['stock'],
+                'image' => $imagePath,
+                'barcode' => $validated['barcode']
+                    ?? null,
+            ]);
+
+            if (!$product->barcode) {
+                $product->update([
+                    'barcode' => 'BKPOS:PRD:' . $product->id,
+                ]);
+            }
+
+            DB::table('product_store')->insert([
+                'product_id' => $product->id,
+                'store_id' => $validated['store_id'],
+                'stock' => $validated['stock'],
+                'conv2' => $validated['conv2'] ?? null,
+                'price_all' => $validated['price_all'],
+                'price' => $validated['price'],
+                'discount' => $validated['discount'] ?? 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        return redirect()
+            ->route('product.index')
+            ->with('success', 'Product berhasil ditambahkan.');
+    }
+
+
+    public function update(
+        Request $request,
+        Product $product,
+        ImageUploadService $imageUploadService
+    ) {
         $request->validate([
             'description' => 'required|string',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
         ]);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
+
+            $path = $imageUploadService->upload(
+                $request->file('image'),
+                $product->product_code,
+                $product->image
+            );
+
             $product->image = $path;
         }
 
         $product->description = $request->description;
+
         $product->save();
 
         return redirect()
             ->back()
             ->with('success', 'Berhasil update produk');
     }
+
 
     public function transferStock(Request $request, Product $product)
     {

@@ -21,6 +21,8 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin'])->group(functio
         ->name('product.')
         ->group(function () {
             Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::post('/', [ProductController::class, 'store'])
+                ->name('store');
             Route::get('/{product}', [ProductController::class, 'show'])
                 ->name('show');
             Route::put('/{product}', [ProductController::class, 'update'])

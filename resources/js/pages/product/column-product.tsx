@@ -10,23 +10,32 @@ export const columnProducts = (): ColumnDef<Product>[] => [
         accessorKey: 'product_code',
         header: 'Kode Produk',
     },
+
     {
         accessorKey: 'image',
         header: 'Image',
         cell: ({ row }) => {
-            const image = row.getValue('image') as string;
+            const image = row.getValue('image') as string | null;
+            const name = row.original.name;
 
             return image ? (
                 <img
-                    src={`/storage/${image}`}
-                    alt="product"
-                    className="h-10 w-10 rounded object-cover"
+                    src={image}
+                    alt={name}
+                    loading="lazy"
+                    className="h-12 w-12 rounded-md border object-cover"
+                    onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                    }}
                 />
             ) : (
-                '-'
+                <div className="flex h-12 w-12 items-center justify-center rounded-md border bg-muted text-xs text-muted-foreground">
+                    No Image
+                </div>
             );
         },
     },
+
     {
         accessorKey: 'name',
         header: 'Nama Produk',
@@ -53,7 +62,7 @@ export const columnProducts = (): ColumnDef<Product>[] => [
                     onClick={() =>
                         router.get(route('product.show', product.id))
                     }
-                    className='cursor-pointer hover:scale-105'
+                    className="cursor-pointer hover:scale-105"
                 >
                     <Eye className="h-4 w-4" /> Detail
                 </Button>

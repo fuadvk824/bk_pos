@@ -4,7 +4,7 @@ export type ProductDetail = {
      barcode: string | null; 
     name: string;
     description?: string;
-    image?: string | null;
+    image: string | null;
     category: string;
 
     stores: {

@@ -4,5 +4,5 @@ export type Product = {
     name: string;
     category: string;
     stock_all: number;
-    image?: string | null;
+    image: string | null;
 };

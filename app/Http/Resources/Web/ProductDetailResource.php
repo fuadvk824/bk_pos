@@ -12,20 +12,24 @@ class ProductDetailResource extends JsonResource
         return [
             'id'           => $this->id,
             'product_code' => $this->product_code,
-             'barcode'      => $this->barcode, 
+            'barcode'      => $this->barcode,
             'name'         => $this->name,
             'description'  => $this->description,
-            'image'        => $this->image,
-            'category'     => $this->category?->name,
+
+            'image' => $this->image
+                ? asset('storage/' . ltrim($this->image, '/'))
+                : null,
+
+            'category' => $this->category?->name,
 
             'stores' => $this->whenLoaded('stores', function () {
                 return $this->stores->values()->map(function ($store) {
                     return [
-                        'id'       => $store->id,
-                        'name'     => $store->name,
-                        'stock'    => $store->pivot->stock,
-                        'price'    => $store->pivot->price,
-                        'discount' => $store->pivot->discount,
+                        'id'        => $store->id,
+                        'name'      => $store->name,
+                        'stock'     => $store->pivot->stock,
+                        'price'     => $store->pivot->price,
+                        'discount'  => $store->pivot->discount,
                         'price_all' => $store->pivot->price_all,
                     ];
                 });

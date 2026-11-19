@@ -33,7 +33,7 @@ class AddProductSeeder extends Seeder
                     'price' => 3500,
                     'discount' => 0,
                     'image' => null,
-                    'barcode' => '',
+                    'barcode' => null,
                 ],
 
             ];
