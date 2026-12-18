@@ -34,44 +34,6 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
-
-        //tambahan
-        // Fortify::username('username');
-
-        // Fortify::authenticateUsing(function (Request $request) {
-        //     $username = $request->input('username');
-        //     $password = $request->input('password');
-
-        //     $bmpService = app(BmpAuthService::class);
-
-        //     // 🔥 1. Cek ke API External
-        //     $bmp = $bmpService->verify($username, $password);
-
-        //     if ($bmp) {
-        //         $user = User::where('username', $username)->first();
-
-        //         // kalau belum ada → create user lokal
-        //         if (!$user) {
-        //             $user = User::create([
-        //                 'username' => $username,
-        //                 'password' => Hash::make($password),
-        //                 'whid'     => $bmp['whid'],
-        //             ]);
-        //         }
-
-        //         return $user;
-        //     }
-
-        //     // 🔁 2. Fallback ke database lokal
-        //     $user = User::where('username', $username)->first();
-
-        //     if ($user && Hash::check($password, $user->password)) {
-        //         return $user;
-        //     }
-
-        //     return null;
-        // });
-        //tambahan
     }
 
     /**

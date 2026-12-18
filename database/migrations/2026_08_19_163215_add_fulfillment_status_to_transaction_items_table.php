@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('transaction_items', function (Blueprint $table) {
@@ -19,10 +16,7 @@ return new class extends Migration
             ])->default('ready')->index()->after('stock_at_transaction');
         });
     }
-
-    /**
-     * Reverse the migrations.
-     */
+ 
     public function down(): void
     {
         Schema::table('transaction_items', function (Blueprint $table) {

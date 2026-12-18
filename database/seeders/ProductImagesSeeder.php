@@ -16,13 +16,12 @@ class ProductImagesSeeder extends Seeder
     {
         $disk = Storage::disk('public');
 
-        $folder = 'products';
+        $folder = 'mentah';
 
         $updated = 0;
         $skipped = 0;
         $failed = 0;
 
-        // Ambil produk yang belum memiliki gambar
         $products = DB::table('products')
             ->where(function ($query) {
                 $query->whereNull('image')
@@ -34,16 +33,13 @@ class ProductImagesSeeder extends Seeder
 
             $productCode = $product->product_code;
 
-            // Gambar sumber berdasarkan product_code
             $oldPath = $folder . '/' . $productCode . '.webp';
 
-            // Pastikan gambar tersedia
             if (!$disk->exists($oldPath)) {
                 $skipped++;
                 continue;
             }
 
-            // Buat nama file sesuai ImageUploadService
             do {
                 $filename = $productCode
                     . '-'
@@ -56,7 +52,6 @@ class ProductImagesSeeder extends Seeder
 
             try {
 
-                // Pindahkan / rename gambar
                 if (!$disk->move($oldPath, $newPath)) {
                     throw new \RuntimeException(
                         "Gagal memindahkan gambar: {$oldPath}"
@@ -64,7 +59,6 @@ class ProductImagesSeeder extends Seeder
                 }
 
                 try {
-                    // Update database
                     DB::table('products')
                         ->where('id', $product->id)
                         ->update([
@@ -78,9 +72,6 @@ class ProductImagesSeeder extends Seeder
                         "UPDATED: {$productCode} -> {$newPath}"
                     );
                 } catch (Throwable $e) {
-
-                    // Jika update database gagal,
-                    // kembalikan nama file seperti semula.
                     $disk->move($newPath, $oldPath);
 
                     throw $e;

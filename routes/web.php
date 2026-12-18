@@ -57,7 +57,10 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin'])->group(functio
                 '/{transaction}/mutation-history',
                 [TransactionController::class, 'mutationHistory']
             )->name('mutation-history');
-
+            Route::put('/{transaction}/update-invoice', [
+                TransactionController::class,
+                'updateInvoice'
+            ])->name('update-invoice');
             Route::delete(
                 '/{transaction}',
                 [TransactionController::class, 'destroy']

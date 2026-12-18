@@ -126,7 +126,6 @@ export function CreateProductDialog({ categories, stores }: Props) {
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    {/* PRODUCT INFORMATION */}
 
                     <div className="space-y-3">
                         <h3 className="text-sm font-semibold">
@@ -219,8 +218,6 @@ export function CreateProductDialog({ categories, stores }: Props) {
                     </div>
 
                     <div className="border-t" />
-
-                    {/* STORE INFORMATION */}
 
                     <div className="space-y-3">
                         <h3 className="text-sm font-semibold">
@@ -323,8 +320,6 @@ export function CreateProductDialog({ categories, stores }: Props) {
 
                     <div className="border-t" />
 
-                    {/* ADDITIONAL INFORMATION */}
-
                     <div className="space-y-3">
                         <h3 className="text-sm font-semibold">
                             Additional Information
@@ -359,8 +354,6 @@ export function CreateProductDialog({ categories, stores }: Props) {
                             </div>
                         </div>
                     </div>
-
-                    {/* ACTIONS */}
 
                     <div className="flex justify-end gap-2 border-t pt-4">
                         <Button

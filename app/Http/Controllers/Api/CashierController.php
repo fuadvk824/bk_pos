@@ -394,10 +394,6 @@ class CashierController extends Controller
 
             $calculatedTotal = $calculatedSubtotal + $shippingCost - $pointsUsed - $nego;
 
-            // ========================================
-            // VALIDASI MULTIPLE PAYMENT
-            // ========================================
-
             $payments = $validated['payments'] ?? [];
 
             $totalPayment = 0;
@@ -469,7 +465,6 @@ class CashierController extends Controller
                     $totalPayment += $amount;
                 }
 
-                // Toleransi 1 sen untuk perhitungan desimal
                 if (abs($totalPayment - $calculatedTotal) > 0.01) {
                     throw new \Exception(
                         'Total pembayaran harus sama dengan total transaksi. '

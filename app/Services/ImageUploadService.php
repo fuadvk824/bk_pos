@@ -33,7 +33,6 @@ class ImageUploadService
 
         $image->scaleDown(width: 1200);
 
-        // Konversi ke WebP kualitas 80
         $encoded = $image->encodeUsingFormat(
             Format::WEBP,
             quality: 80
@@ -41,7 +40,6 @@ class ImageUploadService
 
         $newPath = $folder . '/' . $filename;
 
-        // Simpan gambar baru
         $saved = Storage::disk('public')->put(
             $newPath,
             (string) $encoded
@@ -51,7 +49,6 @@ class ImageUploadService
             throw new RuntimeException('Gagal menyimpan gambar produk.');
         }
 
-        // Pindahkan gambar lama setelah gambar baru berhasil disimpan
         if ($oldPath && Storage::disk('public')->exists($oldPath)) {
 
             $oldFolder = $folder . '/old';

@@ -11,6 +11,9 @@ export interface Transaction {
     store_name?: string | null;
     total: number;
 
+    paid_amount: string;
+    remaining_amount: number;
+
     payment_status: string;
     transaction_type?: string | null;
     delivery_type?: string | null;

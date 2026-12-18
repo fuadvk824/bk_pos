@@ -12,8 +12,6 @@ class CustomerStoreSeeder extends Seeder
         $updated = 0;
         $skipped = 0;
 
-        // Ambil customer yang store_id-nya masih NULL
-        // berdasarkan transaksi yang sudah ada.
         $customers = DB::table('transactions')
             ->join(
                 'customers',
@@ -40,14 +38,10 @@ class CustomerStoreSeeder extends Seeder
 
         foreach ($customers as $customer) {
 
-            // =====================================================
-            // CUSTOMER MEMILIKI TRANSAKSI DI LEBIH DARI 1 TOKO
-            // =====================================================
             if ($customer->total_stores > 1) {
 
                 $skipped++;
 
-                // Ambil semua transaksi customer tersebut
                 $transactions = DB::table('transactions')
                     ->where('customer_id', $customer->customer_id)
                     ->select(
@@ -76,10 +70,6 @@ class CustomerStoreSeeder extends Seeder
                 continue;
             }
 
-            // =====================================================
-            // CUSTOMER HANYA MEMILIKI TRANSAKSI DI 1 TOKO
-            // =====================================================
-
             DB::table('customers')
                 ->where('id', $customer->customer_id)
                 ->whereNull('store_id')
@@ -94,10 +84,6 @@ class CustomerStoreSeeder extends Seeder
                 "Customer ID {$customer->customer_id} -> Store ID {$customer->store_id}"
             );
         }
-
-        // =========================================================
-        // SUMMARY
-        // =========================================================
 
         $this->command->newLine();
         $this->command->info('======================================');

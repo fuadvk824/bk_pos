@@ -11,14 +11,6 @@ use Throwable;
 
 class ProdukMutasiSeeder extends Seeder
 {
-    /**
-     * Daftar pemindahan produk.
-     *
-     * source_store  = store asal
-     * destination_store = store tujuan
-     * product_code  = kode produk
-     * quantity      = jumlah yang dipindahkan
-     */
     private array $transfers = [
         [
             'source_store'      => 'STORE_A',
@@ -26,14 +18,6 @@ class ProdukMutasiSeeder extends Seeder
             'product_code'      => 'PRODUK_Z',
             'quantity'          => 3,
         ],
-
-        // Tambahkan transfer lainnya di sini
-        // [
-        //     'source_store'      => 'STORE_A',
-        //     'destination_store' => 'STORE_C',
-        //     'product_code'      => 'PRODUK_X',
-        //     'quantity'          => 5,
-        // ],
     ];
 
     public function run(): void
@@ -91,9 +75,6 @@ class ProdukMutasiSeeder extends Seeder
                         );
                     }
 
-                    /*
-                     * Ambil stock store asal.
-                     */
                     $sourceProductStore = DB::table('product_store')
                         ->where('product_id', $product->id)
                         ->where('store_id', $sourceStore->id)
@@ -106,9 +87,7 @@ class ProdukMutasiSeeder extends Seeder
                         );
                     }
 
-                    /*
-                     * Pastikan stock cukup.
-                     */
+                 
                     if ($sourceProductStore->stock < $quantity) {
                         throw new \Exception(
                             "Stock {$product->product_code} di {$sourceStore->store_code} tidak cukup. "
@@ -119,9 +98,6 @@ class ProdukMutasiSeeder extends Seeder
 
                     $now = Carbon::now();
 
-                    /*
-                     * 1. KURANGI STOCK STORE ASAL
-                     */
                     DB::table('product_store')
                         ->where('id', $sourceProductStore->id)
                         ->update([
@@ -129,9 +105,6 @@ class ProdukMutasiSeeder extends Seeder
                             'updated_at' => $now,
                         ]);
 
-                    /*
-                     * 2. CEK PRODUK DI STORE TUJUAN
-                     */
                     $destinationProductStore = DB::table('product_store')
                         ->where('product_id', $product->id)
                         ->where('store_id', $destinationStore->id)
@@ -140,10 +113,6 @@ class ProdukMutasiSeeder extends Seeder
 
                     if ($destinationProductStore) {
 
-                        /*
-                         * PRODUK SUDAH ADA DI STORE TUJUAN
-                         * → tambahkan quantity
-                         */
                         DB::table('product_store')
                             ->where('id', $destinationProductStore->id)
                             ->update([
@@ -160,19 +129,11 @@ class ProdukMutasiSeeder extends Seeder
 
                     } else {
 
-                        /*
-                         * PRODUK BELUM ADA DI STORE TUJUAN
-                         * → buat record baru
-                         */
                         DB::table('product_store')->insert([
                             'product_id' => $product->id,
                             'store_id'   => $destinationStore->id,
                             'stock'      => $quantity,
 
-                            /*
-                             * Harga mengikuti harga store asal.
-                             * Bisa Anda ubah sesuai kebutuhan.
-                             */
                             'price_all'  => $sourceProductStore->price_all,
                             'price'      => $sourceProductStore->price,
                             'discount'   => $sourceProductStore->discount,
@@ -189,11 +150,6 @@ class ProdukMutasiSeeder extends Seeder
                         );
                     }
 
-                    /*
-                     * 3. UPDATE stock_all PRODUK
-                     *
-                     * stock_all = total stock seluruh store.
-                     */
                     $totalStock = DB::table('product_store')
                         ->where('product_id', $product->id)
                         ->sum('stock');

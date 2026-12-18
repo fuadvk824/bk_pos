@@ -29,7 +29,6 @@ return new class extends Migration
             $table->timestamp('paid_at')->useCurrent();
             $table->timestamps();
 
-            // biar cepat query histori pembayaran
             $table->index(['transaction_id', 'paid_at']);
         });
     }

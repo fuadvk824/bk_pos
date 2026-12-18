@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
-
 class ProductController extends Controller
 {
     public function index(Request $request)
@@ -212,9 +211,6 @@ class ProductController extends Controller
 
                 $quantity = (int) $validated['quantity'];
 
-                /*
-             * Ambil stock store asal.
-             */
                 $source = DB::table('product_store')
                     ->where('product_id', $product->id)
                     ->where('store_id', $validated['source_store_id'])
@@ -226,29 +222,20 @@ class ProductController extends Controller
                         'Produk tidak tersedia di store asal.'
                     );
                 }
-
-                /*
-             * Pastikan stock cukup.
-             */
+ 
                 if ($source->stock < $quantity) {
                     throw new \Exception(
                         "Stock tidak cukup. Stock tersedia: {$source->stock}."
                     );
                 }
-
-                /*
-             * Kurangi stock store asal.
-             */
+ 
                 DB::table('product_store')
                     ->where('id', $source->id)
                     ->update([
                         'stock' => $source->stock - $quantity,
                         'updated_at' => now(),
                     ]);
-
-                /*
-             * Cek produk di store tujuan.
-             */
+ 
                 $destination = DB::table('product_store')
                     ->where('product_id', $product->id)
                     ->where(
@@ -259,11 +246,7 @@ class ProductController extends Controller
                     ->first();
 
                 if ($destination) {
-
-                    /*
-                 * Produk sudah ada.
-                 * Tambahkan stock.
-                 */
+ 
                     DB::table('product_store')
                         ->where('id', $destination->id)
                         ->update([
@@ -271,13 +254,6 @@ class ProductController extends Controller
                             'updated_at' => now(),
                         ]);
                 } else {
-
-                    /*
-                 * Produk belum ada di store tujuan.
-                 * Buat relasi product_store baru.
-                 *
-                 * Harga mengikuti store asal.
-                 */
                     DB::table('product_store')->insert([
                         'product_id' => $product->id,
                         'store_id' => $validated['destination_store_id'],
@@ -289,10 +265,7 @@ class ProductController extends Controller
                         'updated_at' => now(),
                     ]);
                 }
-
-                /*
-             * Update total stock produk.
-             */
+ 
                 $totalStock = DB::table('product_store')
                     ->where('product_id', $product->id)
                     ->sum('stock');

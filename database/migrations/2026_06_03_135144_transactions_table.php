@@ -15,9 +15,7 @@ return new class extends Migration
             $table->id();
 
             $table->string('invoice_number')->unique();
-            // $table->string('transaction_type')->default('normal')->index();
 
-            // kasir (WAJIB)
             $table->foreignId('user_id')
                 ->constrained()
                 ->cascadeOnDelete();
@@ -52,7 +50,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // index untuk performa laporan
             $table->index(['user_id', 'created_at']);
             $table->index(['customer_id']);
         });

@@ -374,7 +374,6 @@ class ProductController extends Controller
                 'products.image',
                 'products.barcode',
 
-                // Current store
                 DB::raw(
                     'COALESCE(product_store.stock, 0) as stock'
                 ),
@@ -418,7 +417,6 @@ class ProductController extends Controller
                 'image' => $this->imageUrl($product->image),
                 'barcode' => $product->barcode,
 
-                // Current store
                 'stock' => (int) $product->stock,
                 'conv2' => (int) $product->conv2,
                 'price' => (float) $product->price,
@@ -427,7 +425,6 @@ class ProductController extends Controller
 
                 'category' => $product->category?->name,
 
-                // Semua store
                 'stores' => $stores,
             ];
         });

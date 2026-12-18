@@ -19,6 +19,7 @@ import { PaginationMeta } from '@/types/custom/pagination';
 import ProcessTransactionDialog from './process-transaction-dialog';
 import { TransactionDetail } from '@/types/custom/transaction-detail';
 import MutationBackorderDialog from './mutation-backorder-dialog';
+import EditInvoiceDialog from './edit-invoice-dialog';
 
 interface Props {
     transactions: {
@@ -47,6 +48,10 @@ export default function Index({ transactions, filters }: Props) {
         useState<Transaction | null>(null);
 
     const [openProcess, setOpenProcess] = useState(false);
+
+    const [selectedInvoiceTransaction, setSelectedInvoiceTransaction] =
+        useState<Transaction | null>(null);
+    const [openEditInvoice, setOpenEditInvoice] = useState(false);
 
     const allColumns = [
         'invoice_number',
@@ -174,10 +179,18 @@ export default function Index({ transactions, filters }: Props) {
                 </div>
 
                 <DataTable<Transaction>
-                    columns={columnTransactions((transaction) => {
-                        setSelectedTransaction(transaction);
-                        setOpenProcess(true);
-                    }, handleMutation, loadingMutation)}
+                    columns={columnTransactions(
+                        (transaction) => {
+                            setSelectedInvoiceTransaction(transaction);
+                            setOpenEditInvoice(true);
+                        },
+                        (transaction) => {
+                            setSelectedTransaction(transaction);
+                            setOpenProcess(true);
+                        },
+                        handleMutation,
+                        loadingMutation,
+                    )}
                     data={transactions.data}
                     meta={transactions.meta}
                     columnVisibility={columnVisibility}
@@ -199,6 +212,13 @@ export default function Index({ transactions, filters }: Props) {
                     onOpenChange={setOpenProcess}
                     transaction={selectedTransaction}
                 />
+
+                <EditInvoiceDialog
+                    open={openEditInvoice}
+                    onOpenChange={setOpenEditInvoice}
+                    transaction={selectedInvoiceTransaction}
+                />
+
                 {selectedMutationTransaction && (
                     <MutationBackorderDialog
                         open={openMutation}

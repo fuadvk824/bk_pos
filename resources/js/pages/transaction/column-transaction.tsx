@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 
-import { Eye, Wallet, ArrowRight, Trash2 } from 'lucide-react';
+import { Eye, Wallet, ArrowRight, Trash2, Pencil } from 'lucide-react';
 
 import { useRoute } from '@/lib/route-ziggy';
 import { Transaction } from '@/types/custom/transaction';
@@ -10,6 +10,7 @@ import { formatRupiah } from '@/lib/format-rupiah';
 import { toast } from 'sonner';
 
 export const columnTransactions = (
+    onEditInvoice?: (transaction: Transaction) => void,
     onProcess?: (transaction: Transaction) => void,
     onMutation?: (transaction: Transaction) => void,
     mutationLoading?: boolean,
@@ -102,6 +103,16 @@ export const columnTransactions = (
 
                     <Button
                         size="sm"
+                        variant="outline"
+                        onClick={() => onEditInvoice?.(transaction)}
+                        className="cursor-pointer"
+                    >
+                        <Pencil className="h-4 w-4" />
+                        Edit Invoice
+                    </Button>
+
+                    <Button
+                        size="sm"
                         onClick={() => onProcess?.(transaction)}
                         disabled={
                             transaction.payment_status === 'paid' ||
@@ -121,7 +132,6 @@ export const columnTransactions = (
                             size="sm"
                             variant="secondary"
                             onClick={() => onMutation?.(transaction)}
-                            // disabled={mutationLoading}
                             disabled
                             className="cursor-pointer"
                         >
@@ -130,7 +140,6 @@ export const columnTransactions = (
                         </Button>
                     )}
 
-                    {/* DELETE */}
                     <Button
                         size="sm"
                         variant="destructive"
@@ -145,4 +154,3 @@ export const columnTransactions = (
         },
     },
 ];
- 

@@ -227,13 +227,6 @@ class TransactionController extends Controller
             abort(403, 'Akses ditolak');
         }
 
-        // if ($transaction->payment_status !== 'paid') {
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => 'Update driver khusus untuk transaksi yang sudah paid.',
-        //     ], 422);
-        // }
-
         if ($transaction->delivery_type !== 'delivery') {
             return response()->json([
                 'success' => false,

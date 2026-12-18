@@ -17,6 +17,7 @@ use App\Models\TransactionItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -85,6 +86,32 @@ class TransactionController extends Controller
                 'perPage' => $perPage,
             ],
         ]);
+    }
+
+    public function updateInvoice(
+        Request $request,
+        Transaction $transaction
+    ) {
+        $validated = $request->validate([
+            'invoice_number' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('transactions', 'invoice_number')
+                    ->ignore($transaction->id),
+            ],
+        ], [
+            'invoice_number.required' => 'Invoice number wajib diisi.',
+            'invoice_number.unique' => 'Invoice number sudah digunakan.',
+        ]);
+
+        $transaction->update([
+            'invoice_number' => $validated['invoice_number'],
+        ]);
+
+        return redirect()
+            ->back()
+            ->with('success', 'Invoice number berhasil diperbarui.');
     }
 
     public function show(Transaction $transaction)
@@ -259,7 +286,6 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // validation frontend
             foreach ($validated['items'] as $mutation) {
 
                 $transactionItemId = (int) $mutation['transaction_item_id'];
@@ -310,7 +336,6 @@ class TransactionController extends Controller
                 }
             }
 
-            // validation mutation
             foreach ($validated['items'] as $mutation) {
 
                 $alreadyMutated =

@@ -12,9 +12,6 @@ use Throwable;
 
 class MutasiProdukController extends Controller
 {
-    /**
-     * Halaman transfer stok.
-     */
     public function index()
     {
         $stores = Store::query()
@@ -27,9 +24,6 @@ class MutasiProdukController extends Controller
         ]);
     }
 
-    /**
-     * Ambil produk yang tersedia di store asal.
-     */
     public function products(Request $request)
     {
         $validated = $request->validate([
@@ -65,10 +59,7 @@ class MutasiProdukController extends Controller
 
         return response()->json($products);
     }
-
-    /**
-     * Simpan transfer stok.
-     */
+ 
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -112,13 +103,7 @@ class MutasiProdukController extends Controller
 
                     $productId = $item['product_id'];
                     $quantity = (int) $item['quantity'];
-
-                    /*
-                     * Ambil stok store asal.
-                     *
-                     * lockForUpdate() penting supaya dua proses
-                     * transfer bersamaan tidak merusak stok.
-                     */
+ 
                     $source = DB::table('product_store')
                         ->where('product_id', $productId)
                         ->where(
@@ -133,10 +118,7 @@ class MutasiProdukController extends Controller
                             "Produk ID {$productId} tidak tersedia di store asal."
                         );
                     }
-
-                    /*
-                     * Pastikan stok mencukupi.
-                     */
+ 
                     if ($source->stock < $quantity) {
                         $product = Product::find($productId);
 
@@ -146,20 +128,14 @@ class MutasiProdukController extends Controller
                             . "diminta {$quantity}."
                         );
                     }
-
-                    /*
-                     * Kurangi stock store asal.
-                     */
+ 
                     DB::table('product_store')
                         ->where('id', $source->id)
                         ->update([
                             'stock' => $source->stock - $quantity,
                             'updated_at' => now(),
                         ]);
-
-                    /*
-                     * Cek apakah produk sudah ada di store tujuan.
-                     */
+ 
                     $destination = DB::table('product_store')
                         ->where('product_id', $productId)
                         ->where(
@@ -170,11 +146,7 @@ class MutasiProdukController extends Controller
                         ->first();
 
                     if ($destination) {
-
-                        /*
-                         * Produk sudah ada.
-                         * Tinggal tambahkan stock.
-                         */
+ 
                         DB::table('product_store')
                             ->where('id', $destination->id)
                             ->update([
@@ -183,13 +155,6 @@ class MutasiProdukController extends Controller
                             ]);
 
                     } else {
-
-                        /*
-                         * Produk belum ada di store tujuan.
-                         * Buat record baru.
-                         *
-                         * Harga mengikuti store asal.
-                         */
                         DB::table('product_store')->insert([
                             'product_id' => $productId,
                             'store_id' => $validated['destination_store_id'],
@@ -201,10 +166,7 @@ class MutasiProdukController extends Controller
                             'updated_at' => now(),
                         ]);
                     }
-
-                    /*
-                     * Update stock_all.
-                     */
+ 
                     $totalStock = DB::table('product_store')
                         ->where('product_id', $productId)
                         ->sum('stock');

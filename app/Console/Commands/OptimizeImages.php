@@ -13,7 +13,6 @@ use Throwable;
 class OptimizeImages extends Command
 {
     protected $signature = 'images:optimize';
-
     protected $description = 'Convert and compress images to WebP';
 
     public function handle(): int
@@ -76,18 +75,15 @@ class OptimizeImages extends Command
 
                 $image = $manager->decode($disk->path($file));
 
-                // Resize maksimal 1920x1920
                 $image->scaleDown(
                     width: 1920,
                     height: 1920
                 );
 
-                // Encode WebP quality 80
                 $encoded = $image->encode(
                     new WebpEncoder(quality: 80)
                 );
 
-                // Simpan hasil
                 $disk->put($outputPath, (string) $encoded);
 
                 $optimizedSize = $disk->size($outputPath);

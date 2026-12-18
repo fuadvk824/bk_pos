@@ -25,7 +25,7 @@ export function useTableActions({
         const updated = {
             ...localFilters,
             [key]: value === 'all' ? undefined : value,
-            page: 1, // reset
+            page: 1, 
         };
 
         setLocalFilters(updated);
