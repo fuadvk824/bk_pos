@@ -49,6 +49,24 @@ export const columnProducts = (): ColumnDef<Product>[] => [
         header: 'Stock',
     },
     {
+        accessorKey: 'unit',
+        header: 'Unit',
+        cell: ({ row }) => {
+            const { unit, unit2 } = row.original;
+
+            return (
+                <div className="flex flex-col">
+                    <span>{unit ?? '-'}</span>
+                    {unit2 && (
+                        <span className="text-xs text-muted-foreground">
+                            {unit2}
+                        </span>
+                    )}
+                </div>
+            );
+        },
+    },
+    {
         id: 'actions',
         header: 'Action',
         cell: ({ row }) => {

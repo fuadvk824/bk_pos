@@ -14,6 +14,8 @@ class ProductResource extends JsonResource
             'product_code' => $this->product_code,
             'name'         => $this->name,
             'category'     => $this->category?->name,
+            'unit'         => $this->unit,
+            'unit2'        => $this->unit2,
             'stock_all'    => $this->stock_all,
 
             'image' => $this->image
